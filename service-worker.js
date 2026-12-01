@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "work-tracker-v1";
+const CACHE_NAME = "work-tracker-v2";
 
 const APP_FILES = [
     "./",
@@ -7,11 +7,12 @@ const APP_FILES = [
     "./style.css",
     "./app.js",
     "./manifest.json",
+    "./service-worker.js",
+    "./xlsx.full.min.js",
     "./icons/icon-192.png",
     "./icons/icon-512.png"
 ];
 
-// Install and cache application files
 self.addEventListener("install", event => {
     event.waitUntil(
         caches.open(CACHE_NAME)
@@ -21,7 +22,6 @@ self.addEventListener("install", event => {
     self.skipWaiting();
 });
 
-// Activate and remove old caches
 self.addEventListener("activate", event => {
     event.waitUntil(
         caches.keys().then(keys =>
@@ -36,17 +36,12 @@ self.addEventListener("activate", event => {
     self.clients.claim();
 });
 
-// Serve cached files when offline
 self.addEventListener("fetch", event => {
-    if (event.request.method !== "GET") {
-        return;
-    }
+    if (event.request.method !== "GET") return;
 
     event.respondWith(
         caches.match(event.request).then(cachedResponse => {
-            if (cachedResponse) {
-                return cachedResponse;
-            }
+            if (cachedResponse) return cachedResponse;
 
             return fetch(event.request);
         })
