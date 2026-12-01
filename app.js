@@ -1,9 +1,4 @@
 
-// =====================================
-// MY WORK TRACKER
-// Local storage using IndexedDB
-// =====================================
-
 const DB_NAME = "WorkTimeTrackerDB";
 const DB_VERSION = 1;
 const STORE_NAME = "work_records";
@@ -11,15 +6,13 @@ const STORE_NAME = "work_records";
 let db;
 let selectedWeek = new Date();
 
-// =====================================
 // DATABASE
-// =====================================
 
 function openDatabase() {
     return new Promise((resolve, reject) => {
         const request = indexedDB.open(DB_NAME, DB_VERSION);
 
-        request.onupgradeneeded = function (event) {
+        request.onupgradeneeded = event => {
             const database = event.target.result;
 
             if (!database.objectStoreNames.contains(STORE_NAME)) {
@@ -30,13 +23,8 @@ function openDatabase() {
             }
         };
 
-        request.onsuccess = function (event) {
-            resolve(event.target.result);
-        };
-
-        request.onerror = function () {
-            reject(request.error);
-        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
     });
 }
 
@@ -74,6 +62,11 @@ function deleteRecord(id) {
     });
 }
 
+function getDescription(record) {
+    // Support older records that used work_name.
+    return record.description || record.work_name || "";
+}
+
 function replaceAllRecords(records) {
     return new Promise((resolve, reject) => {
         const transaction = db.transaction(STORE_NAME, "readwrite");
@@ -82,25 +75,22 @@ function replaceAllRecords(records) {
         store.clear();
 
         records.forEach(record => {
-            const cleanRecord = {
-                work_name: record.work_name,
-                place: record.place,
+            store.add({
+                place: record.place || "",
+                description: getDescription(record),
                 work_date: record.work_date,
                 start_time: record.start_time,
                 end_time: record.end_time
-            };
-
-            store.add(cleanRecord);
+            });
         });
 
-        transaction.oncomplete = () => resolve();
+        transaction.oncomplete = resolve;
         transaction.onerror = () => reject(transaction.error);
+        transaction.onabort = () => reject(transaction.error);
     });
 }
 
-// =====================================
 // WORKING HOURS
-// =====================================
 
 function calculateHours(startTime, endTime) {
     const [startHour, startMinute] = startTime.split(":").map(Number);
@@ -109,7 +99,6 @@ function calculateHours(startTime, endTime) {
     let start = startHour * 60 + startMinute;
     let end = endHour * 60 + endMinute;
 
-    // Support overnight shifts
     if (end < start) {
         end += 24 * 60;
     }
@@ -121,9 +110,7 @@ function formatHours(hours) {
     return hours.toFixed(2);
 }
 
-// =====================================
 // DATE HELPERS
-// =====================================
 
 function formatDate(date) {
     const year = date.getFullYear();
@@ -141,7 +128,6 @@ function getWeekStart(date) {
     const difference = day === 0 ? -6 : 1 - day;
 
     result.setDate(result.getDate() + difference);
-
     return result;
 }
 
@@ -164,13 +150,10 @@ function displayDate(dateString) {
     );
 }
 
-// =====================================
 // MESSAGES
-// =====================================
 
 function showMessage(message) {
     const element = document.getElementById("message");
-
     element.textContent = message;
 
     setTimeout(() => {
@@ -178,28 +161,42 @@ function showMessage(message) {
     }, 3000);
 }
 
-// =====================================
+// FORM RESET
+
+function resetForm() {
+    document.getElementById("work-form").reset();
+    document.getElementById("record-id").value = "";
+    document.getElementById("work-date").value = formatDate(new Date());
+
+    document.getElementById("form-title").textContent =
+        "Add Cleaning Record";
+
+    document.getElementById("save-button").textContent =
+        "+ Save Work";
+
+    document.getElementById("cancel-button").classList.add("hidden");
+}
+
 // SAVE WORK
-// =====================================
 
 document.getElementById("work-form").addEventListener(
     "submit",
-    async function (event) {
+    async function(event) {
         event.preventDefault();
 
         const idValue = document.getElementById("record-id").value;
 
         const record = {
-            work_name: document.getElementById("work-name").value.trim(),
             place: document.getElementById("place").value.trim(),
+            description: document.getElementById("description").value.trim(),
             work_date: document.getElementById("work-date").value,
             start_time: document.getElementById("start-time").value,
             end_time: document.getElementById("end-time").value
         };
 
         if (
-            !record.work_name ||
             !record.place ||
+            !record.description ||
             !record.work_date ||
             !record.start_time ||
             !record.end_time
@@ -220,33 +217,20 @@ document.getElementById("work-form").addEventListener(
         try {
             await saveRecord(record);
 
-            selectedWeek = new Date(
-                record.work_date + "T12:00:00"
-            );
+            selectedWeek = new Date(record.work_date + "T12:00:00");
 
-            this.reset();
-
-            document.getElementById("record-id").value = "";
-            document.getElementById("work-date").value = formatDate(new Date());
-
-            document.getElementById("form-title").textContent = "Add Work Record";
-            document.getElementById("save-button").textContent = "+ Save Work";
-            document.getElementById("cancel-button").classList.add("hidden");
-
-            showMessage("Work record saved successfully!");
+            resetForm();
+            showMessage("Cleaning record saved successfully!");
 
             await refreshApp();
-
         } catch (error) {
             console.error(error);
-            showMessage("Could not save work record.");
+            showMessage("Could not save record.");
         }
     }
 );
 
-// =====================================
 // EDIT WORK
-// =====================================
 
 async function editWork(id) {
     const records = await getAllRecords();
@@ -255,39 +239,31 @@ async function editWork(id) {
     if (!record) return;
 
     document.getElementById("record-id").value = record.id;
-    document.getElementById("work-name").value = record.work_name;
-    document.getElementById("place").value = record.place;
+    document.getElementById("place").value = record.place || "";
+    document.getElementById("description").value = getDescription(record);
     document.getElementById("work-date").value = record.work_date;
     document.getElementById("start-time").value = record.start_time;
     document.getElementById("end-time").value = record.end_time;
 
-    document.getElementById("form-title").textContent = "Edit Work Record";
-    document.getElementById("save-button").textContent = "Update Work";
+    document.getElementById("form-title").textContent =
+        "Edit Cleaning Record";
+
+    document.getElementById("save-button").textContent =
+        "Update Work";
+
     document.getElementById("cancel-button").classList.remove("hidden");
 
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-// =====================================
 // CANCEL EDIT
-// =====================================
 
 document.getElementById("cancel-button").addEventListener(
     "click",
-    function () {
-        document.getElementById("work-form").reset();
-        document.getElementById("record-id").value = "";
-        document.getElementById("work-date").value = formatDate(new Date());
-
-        document.getElementById("form-title").textContent = "Add Work Record";
-        document.getElementById("save-button").textContent = "+ Save Work";
-        this.classList.add("hidden");
-    }
+    resetForm
 );
 
-// =====================================
 // DELETE WORK
-// =====================================
 
 async function removeWork(id) {
     if (!confirm("Are you sure you want to delete this record?")) {
@@ -298,16 +274,13 @@ async function removeWork(id) {
         await deleteRecord(id);
         showMessage("Work record deleted.");
         await refreshApp();
-
     } catch (error) {
         console.error(error);
         showMessage("Could not delete record.");
     }
 }
 
-// =====================================
 // WEEKLY SUMMARY
-// =====================================
 
 async function renderWeeklySummary() {
     const records = await getAllRecords();
@@ -319,9 +292,14 @@ async function renderWeeklySummary() {
     const sundayString = formatDate(sunday);
 
     document.getElementById("week-range").textContent =
-        monday.toLocaleDateString("en-GB", { day: "2-digit", month: "short" })
-        + " - " +
-        sunday.toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
+        monday.toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "short"
+        }) + " - " +
+        sunday.toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "short"
+        });
 
     const weeklyRecords = records.filter(record =>
         record.work_date >= mondayString &&
@@ -338,7 +316,6 @@ async function renderWeeklySummary() {
         formatHours(weeklyTotal);
 
     const dailySummary = document.getElementById("daily-summary");
-
     dailySummary.innerHTML = "";
 
     for (let i = 0; i < 7; i++) {
@@ -362,18 +339,18 @@ async function renderWeeklySummary() {
             weekday: "long"
         });
 
-        row.innerHTML = `
-            <span>${dayName} (${currentDate})</span>
-            <strong>${formatHours(dailyHours)} h</strong>
-        `;
+        const name = document.createElement("span");
+        name.textContent = `${dayName} (${currentDate})`;
 
+        const total = document.createElement("strong");
+        total.textContent = `${formatHours(dailyHours)} h`;
+
+        row.append(name, total);
         dailySummary.appendChild(row);
     }
 }
 
-// =====================================
 // WORK HISTORY
-// =====================================
 
 async function renderWorkHistory() {
     const records = await getAllRecords();
@@ -389,15 +366,12 @@ async function renderWorkHistory() {
         record.work_date <= sundayString
     );
 
-    weeklyRecords.sort((a, b) => {
-        const dateComparison = b.work_date.localeCompare(a.work_date);
-
-        return dateComparison ||
-            b.start_time.localeCompare(a.start_time);
-    });
+    weeklyRecords.sort((a, b) =>
+        b.work_date.localeCompare(a.work_date) ||
+        b.start_time.localeCompare(a.start_time)
+    );
 
     const history = document.getElementById("work-history");
-
     history.innerHTML = "";
 
     if (weeklyRecords.length === 0) {
@@ -415,11 +389,12 @@ async function renderWorkHistory() {
         item.className = "record";
 
         const title = document.createElement("h3");
-        title.textContent = record.work_name;
+        title.textContent = getDescription(record);
 
         const details = document.createElement("p");
         details.textContent =
-            `Place: ${record.place} | Date: ${displayDate(record.work_date)} | ` +
+            `Work Place: ${record.place} | ` +
+            `Date: ${displayDate(record.work_date)} | ` +
             `Time: ${record.start_time} - ${record.end_time} | ` +
             `Total: ${formatHours(hours)} hours`;
 
@@ -442,13 +417,11 @@ async function renderWorkHistory() {
     });
 }
 
-// =====================================
 // WEEK NAVIGATION
-// =====================================
 
 document.getElementById("previous-week").addEventListener(
     "click",
-    async function () {
+    async () => {
         selectedWeek = addDays(selectedWeek, -7);
         await refreshApp();
     }
@@ -456,26 +429,89 @@ document.getElementById("previous-week").addEventListener(
 
 document.getElementById("next-week").addEventListener(
     "click",
-    async function () {
+    async () => {
         selectedWeek = addDays(selectedWeek, 7);
         await refreshApp();
     }
 );
 
-// =====================================
-// EXPORT BACKUP
-// =====================================
+// EXCEL EXPORT
+
+document.getElementById("excel-button").addEventListener(
+    "click",
+    async () => {
+        try {
+            if (typeof XLSX === "undefined") {
+                showMessage("Excel library is not available.");
+                return;
+            }
+
+            const records = await getAllRecords();
+
+            if (records.length === 0) {
+                showMessage("There are no records to export.");
+                return;
+            }
+
+            const rows = records
+                .sort((a, b) => a.work_date.localeCompare(b.work_date))
+                .map(record => ({
+                    "Work Place": record.place || "",
+                    "Description": getDescription(record),
+                    "Work Date": record.work_date,
+                    "Start Time": record.start_time,
+                    "End Time": record.end_time,
+                    "Total Hours": Number(formatHours(
+                        calculateHours(record.start_time, record.end_time)
+                    ))
+                }));
+
+            const worksheet = XLSX.utils.json_to_sheet(rows);
+            const workbook = XLSX.utils.book_new();
+
+            XLSX.utils.book_append_sheet(
+                workbook,
+                worksheet,
+                "Work Records"
+            );
+
+            worksheet["!cols"] = [
+                { wch: 22 },
+                { wch: 28 },
+                { wch: 15 },
+                { wch: 14 },
+                { wch: 14 },
+                { wch: 14 }
+            ];
+
+            XLSX.writeFile(workbook, "My-Work-Records.xlsx");
+
+            showMessage("Excel file exported successfully!");
+        } catch (error) {
+            console.error(error);
+            showMessage("Could not export Excel file.");
+        }
+    }
+);
+
+// JSON BACKUP EXPORT
 
 document.getElementById("export-button").addEventListener(
     "click",
-    async function () {
+    async () => {
         const records = await getAllRecords();
 
         const backup = {
             app: "My Work Tracker",
-            version: 1,
+            version: 2,
             exported_at: new Date().toISOString(),
-            records: records
+            records: records.map(record => ({
+                place: record.place || "",
+                description: getDescription(record),
+                work_date: record.work_date,
+                start_time: record.start_time,
+                end_time: record.end_time
+            }))
         };
 
         const blob = new Blob(
@@ -484,27 +520,24 @@ document.getElementById("export-button").addEventListener(
         );
 
         const url = URL.createObjectURL(blob);
-
         const link = document.createElement("a");
+
         link.href = url;
         link.download = "work-tracker-backup.json";
         link.click();
 
-        URL.revokeObjectURL(url);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-        showMessage("Backup exported.");
+        showMessage("JSON backup exported.");
     }
 );
 
-// =====================================
-// IMPORT BACKUP
-// =====================================
+// JSON BACKUP IMPORT
 
 document.getElementById("import-file").addEventListener(
     "change",
-    async function (event) {
+    async function(event) {
         const file = event.target.files[0];
-
         if (!file) return;
 
         try {
@@ -514,11 +547,11 @@ document.getElementById("import-file").addEventListener(
                 !backup ||
                 !Array.isArray(backup.records) ||
                 !backup.records.every(record =>
-                    typeof record.work_name === "string" &&
-                    typeof record.place === "string" &&
                     typeof record.work_date === "string" &&
                     typeof record.start_time === "string" &&
-                    typeof record.end_time === "string"
+                    typeof record.end_time === "string" &&
+                    typeof (record.place || "") === "string" &&
+                    typeof (record.description || record.work_name || "") === "string"
                 )
             ) {
                 throw new Error("Invalid backup file.");
@@ -527,7 +560,6 @@ document.getElementById("import-file").addEventListener(
             if (!confirm(
                 "Restore this backup? It will replace all current records."
             )) {
-                this.value = "";
                 return;
             }
 
@@ -537,7 +569,6 @@ document.getElementById("import-file").addEventListener(
             await refreshApp();
 
             showMessage("Backup restored successfully.");
-
         } catch (error) {
             console.error(error);
             showMessage("Invalid backup file.");
@@ -547,18 +578,14 @@ document.getElementById("import-file").addEventListener(
     }
 );
 
-// =====================================
 // REFRESH APP
-// =====================================
 
 async function refreshApp() {
     await renderWeeklySummary();
     await renderWorkHistory();
 }
 
-// =====================================
 // START APP
-// =====================================
 
 async function startApp() {
     try {
@@ -568,7 +595,6 @@ async function startApp() {
             formatDate(new Date());
 
         await refreshApp();
-
     } catch (error) {
         console.error(error);
         showMessage("Could not open local database.");
@@ -577,18 +603,11 @@ async function startApp() {
 
 startApp();
 
-// =====================================
-// REGISTER SERVICE WORKER
-// =====================================
+// SERVICE WORKER
 
 if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
         navigator.serviceWorker.register("./service-worker.js")
-            .then(() => {
-                console.log("Offline support enabled.");
-            })
-            .catch(error => {
-                console.error("Service worker registration failed:", error);
-            });
+            .catch(error => console.error(error));
     });
 }
