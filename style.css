@@ -1,0 +1,188 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f5f4;
+    margin: 0;
+    padding: 15px;
+    color: #222;
+}
+
+.container {
+    max-width: 550px;
+    margin: auto;
+}
+
+header {
+    text-align: center;
+    margin: 15px 0 25px;
+}
+
+header h1 {
+    color: #167c50;
+    margin-bottom: 5px;
+}
+
+header p {
+    color: #777;
+    font-size: 14px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    margin-bottom: 18px;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px #0000000d;
+}
+
+h2 {
+    margin-top: 0;
+}
+
+label {
+    display: block;
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    margin-top: 6px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 16px;
+    background: white;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 15px;
+    background: #167c50;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:active {
+    opacity: 0.8;
+}
+
+button.secondary {
+    background: #777;
+}
+
+.hidden {
+    display: none;
+}
+
+.week-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.week-navigation button {
+    width: auto;
+    margin: 0;
+    padding: 10px;
+    font-size: 13px;
+}
+
+.week-navigation strong {
+    text-align: center;
+    font-size: 14px;
+}
+
+.weekly-total {
+    background: #e2f5e9;
+    padding: 20px;
+    border-radius: 12px;
+    text-align: center;
+    color: #167c50;
+    margin-top: 18px;
+}
+
+.weekly-total p {
+    margin-bottom: 5px;
+}
+
+.weekly-total h2 {
+    font-size: 38px;
+    margin: 8px;
+}
+
+.day-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.record {
+    padding: 14px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.record h3 {
+    color: #167c50;
+    margin-bottom: 5px;
+}
+
+.record p {
+    margin: 7px 0;
+    font-size: 14px;
+}
+
+.record-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.record-actions button {
+    flex: 1;
+    font-size: 14px;
+}
+
+.delete-button {
+    background: #c0392b;
+}
+
+.edit-button {
+    background: #2874a6;
+}
+
+#message {
+    color: #167c50;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+footer {
+    text-align: center;
+    color: #888;
+    font-size: 12px;
+    padding: 10px;
+}
+
+@media (max-width: 400px) {
+    body {
+        padding: 10px;
+    }
+
+    .card {
+        padding: 15px;
+    }
+
+    .week-navigation strong {
+        font-size: 12px;
+    }
+}

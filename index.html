@@ -1,0 +1,109 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#167c50">
+
+    <title>My Work Tracker</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>My Work Tracker</h1>
+        <p>Manage your working hours</p>
+    </header>
+
+    <section class="card">
+        <h2 id="form-title">Add Work Record</h2>
+
+        <form id="work-form">
+
+            <input type="hidden" id="record-id">
+
+            <label for="work-name">Work Name</label>
+            <input type="text" id="work-name"
+                   placeholder="e.g. Strawberry Farm" required>
+
+            <label for="place">Work Place</label>
+            <input type="text" id="place"
+                   placeholder="e.g. Vaasa" required>
+
+            <label for="work-date">Work Date</label>
+            <input type="date" id="work-date" required>
+
+            <label for="start-time">Start Time</label>
+            <input type="time" id="start-time" required>
+
+            <label for="end-time">End Time</label>
+            <input type="time" id="end-time" required>
+
+            <button type="submit" id="save-button">
+                + Save Work
+            </button>
+
+            <button type="button" id="cancel-button" class="secondary hidden">
+                Cancel Edit
+            </button>
+
+        </form>
+
+        <p id="message" role="status"></p>
+    </section>
+
+    <section class="card">
+        <h2>Weekly Summary</h2>
+
+        <div class="week-navigation">
+            <button type="button" id="previous-week">‹ Previous</button>
+            <strong id="week-range"></strong>
+            <button type="button" id="next-week">Next ›</button>
+        </div>
+
+        <div class="weekly-total">
+            <p>Total Working Hours</p>
+            <h2 id="weekly-hours">0.00</h2>
+            <span>Hours this week</span>
+        </div>
+
+        <h3>Daily Working Hours</h3>
+        <div id="daily-summary"></div>
+    </section>
+
+    <section class="card">
+        <h2>Work History</h2>
+        <div id="work-history">
+            <p>No work records yet.</p>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Backup</h2>
+        <p>Save a copy of your work records or restore one later.</p>
+
+        <button type="button" id="export-button">
+            Export Backup
+        </button>
+
+        <label for="import-file">Restore Backup</label>
+        <input type="file" id="import-file" accept=".json,application/json">
+    </section>
+
+    <footer>
+        <p>My Work Tracker · Your private work records</p>
+    </footer>
+
+</div>
+
+<script src="app.js"></script>
+
+</body>
+</html>
