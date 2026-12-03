@@ -108,10 +108,10 @@ function calculateHours(startTime, endTime) {
 
 function formatHours(hours) {
     const totalMinutes = Math.round(hours * 60);
-    const wholeHours = Math.floor(totalMinutes / 60);
-    const minutes = totalMinutes % 60;
+    const h = Math.floor(totalMinutes / 60);
+    const m = totalMinutes % 60;
 
-    return `${wholeHours} hours ${minutes} minutes`;
+    return `${h} hour${h !== 1 ? "s" : ""} ${m} minute${m !== 1 ? "s" : ""}`;
 }
 
 // DATE HELPERS
