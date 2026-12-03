@@ -465,9 +465,9 @@ document.getElementById("excel-button").addEventListener(
                     "Work Date": record.work_date,
                     "Start Time": record.start_time,
                     "End Time": record.end_time,
-                    "Total Hours": Number(formatHours(
+                    "Total Hours": formatHours(
                         calculateHours(record.start_time, record.end_time)
-                    ))
+                    )
                 }));
 
             const worksheet = XLSX.utils.json_to_sheet(rows);
