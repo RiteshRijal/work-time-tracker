@@ -347,7 +347,7 @@ async function renderWeeklySummary() {
         name.textContent = `${dayName} (${currentDate})`;
 
         const total = document.createElement("strong");
-        total.textContent = `${formatHours(dailyHours)} h`;
+        total.textContent = `${formatHours(dailyHours)} `;
 
         row.append(name, total);
         dailySummary.appendChild(row);
