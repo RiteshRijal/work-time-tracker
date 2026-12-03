@@ -111,7 +111,7 @@ function formatHours(hours) {
     const h = Math.floor(totalMinutes / 60);
     const m = totalMinutes % 60;
 
-    return `${h} hour${h !== 1 ? "s" : ""} ${m} minute${m !== 1 ? "s" : ""}`;
+    return `${h} h ${m} m`;
 }
 
 // DATE HELPERS
