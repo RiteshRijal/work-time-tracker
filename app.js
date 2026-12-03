@@ -393,11 +393,11 @@ async function renderWorkHistory() {
         item.className = "record";
 
         const title = document.createElement("h3");
-        title.textContent = getDescription(record);
+        title.textContent = ${record.place};
 
         const details = document.createElement("p");
         details.textContent =
-            `Work Place: ${record.place} | ` +
+            `Description: getDescription(record) | ` +
             `Date: ${displayDate(record.work_date)} | ` +
             `Time: ${record.start_time} - ${record.end_time} | ` +
             `Total: ${formatHours(hours)} hours`;
