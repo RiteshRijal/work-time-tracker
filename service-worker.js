@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "work-tracker-v3.1";
+const CACHE_NAME = "work-tracker-v3.1.0";
 
 const APP_FILES = [
     "./",
