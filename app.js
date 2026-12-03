@@ -107,7 +107,11 @@ function calculateHours(startTime, endTime) {
 }
 
 function formatHours(hours) {
-    return hours.toFixed(2);
+    const totalMinutes = Math.round(hours * 60);
+    const wholeHours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+
+    return `${wholeHours} hours ${minutes} minutes`;
 }
 
 // DATE HELPERS
